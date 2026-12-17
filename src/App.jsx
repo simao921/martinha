@@ -1,18 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
-import { supabase, supabaseConfigured } from './supabase.js';
+import { supabase } from './supabase.js';
+import HouseSite from './house/HouseSite.jsx';
 
-const photos = {
-  heroBefore: '/images/sala-depois.avif',
-  heroAfter: '/images/sala-antes.png',
-  living: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1000&q=85',
-  bedroom: 'https://images.unsplash.com/photo-1616486029423-aaa4789e8c9a?auto=format&fit=crop&w=1000&q=85',
-  work: 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1000&q=85',
-  details: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=85',
-};
-
-const rooms = ['Sala', 'Quarto', 'Canto de trabalho', 'A casa toda'];
-const defaultHeroDescription = 'Espaços com ideias grandes, feitos com o que já tens e o que podes gastar.';
+const defaultHeroDescription = 'Diz-nos quantos cómodos queres decorar, escolhe as peças e envia-nos a lista.';
 const defaultContactEmail = 'ola@martashome.pt';
 const leadStatuses = [
   { id: 'new', label: 'Novo pedido' },
@@ -21,19 +12,6 @@ const leadStatuses = [
   { id: 'completed', label: 'Concluído' },
   { id: 'archived', label: 'Arquivado' },
 ];
-const moods = [
-  { name: 'Terra & caos', color: '#a86f53' },
-  { name: 'Verde sem juízo', color: '#71806a' },
-  { name: 'Rosa inesperado', color: '#b98782' },
-  { name: 'Surpreende-me', color: '#8e82a0' },
-];
-const roomPhotos = {
-  Sala: photos.living,
-  Quarto: photos.bedroom,
-  'Canto de trabalho': photos.work,
-  'A casa toda': photos.hero,
-};
-
 function mapLead(row) {
   return {
     id: row.id,
@@ -370,13 +348,6 @@ function LeadDetails({ lead, onBack, onSave, onDelete }) {
 }
 
 function App() {
-  const [room, setRoom] = useState(rooms[0]);
-  const [mood, setMood] = useState(moods[0]);
-  const [budget, setBudget] = useState('Até 500€');
-  const [warmth, setWarmth] = useState(58);
-  const [heroView, setHeroView] = useState('after');
-  const [heroCompare, setHeroCompare] = useState(50);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [adminAuthenticated, setAdminAuthenticated] = useState(false);
   const [adminEmailInput, setAdminEmailInput] = useState('');
@@ -390,18 +361,8 @@ function App() {
   const [selectedLeadId, setSelectedLeadId] = useState(null);
   const [leadFilter, setLeadFilter] = useState('all');
   const [leadSearch, setLeadSearch] = useState('');
-  const [leadFormOpen, setLeadFormOpen] = useState(false);
-  const [leadConfirmation, setLeadConfirmation] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [toast, setToast] = useState('');
-  const [savedIdeas, setSavedIdeas] = useState(() => {
-    try {
-      return JSON.parse(window.localStorage.getItem('martas-home-ideas') || '[]');
-    } catch {
-      return [];
-    }
-  });
-
   const signOutAdmin = async () => {
     if (!supabase) return;
     const { error } = await supabase.auth.signOut();
@@ -433,79 +394,19 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12 });
-
-    document.querySelectorAll('.reveal').forEach((element) => observer.observe(element));
-
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const parallaxItems = [...document.querySelectorAll('[data-parallax]')];
-    const updateScrollEffects = ({ scroll, limit }) => {
-      const progress = limit > 0 ? scroll / limit : 0;
-      document.querySelector('.scroll-progress')?.style.setProperty('transform', `scaleX(${progress})`);
-      const viewportCenter = window.innerHeight * 0.52;
-      parallaxItems.forEach((element) => {
-        const bounds = element.getBoundingClientRect();
-        const speed = Number(element.getAttribute('data-parallax')) || 0;
-        const offset = Math.max(-90, Math.min(90, (viewportCenter - (bounds.top + bounds.height / 2)) * speed));
-        element.style.setProperty('--parallax-y', `${offset.toFixed(1)}px`);
-      });
-    };
-
-    const lenis = prefersReducedMotion ? null : new Lenis({
-      autoRaf: true,
-      anchors: { offset: -72 },
-      lerp: 0.04,
-      wheelMultiplier: 0.48,
-      touchMultiplier: 1.15,
-      smoothWheel: true,
-    });
-    if (lenis) {
-      const updateFromWindowScroll = () => {
-        const limit = document.documentElement.scrollHeight - window.innerHeight;
-        updateScrollEffects({ scroll: window.scrollY, limit });
-      };
-      window.addEventListener('scroll', updateFromWindowScroll, { passive: true });
-      updateFromWindowScroll();
-      return () => {
-        observer.disconnect();
-        window.removeEventListener('scroll', updateFromWindowScroll);
-        lenis.destroy();
-      };
-    } else {
-      parallaxItems.forEach((element) => element.style.setProperty('--parallax-y', '0px'));
-      const updateNativeScroll = () => {
-        const limit = document.documentElement.scrollHeight - window.innerHeight;
-        updateScrollEffects({ scroll: window.scrollY, limit });
-      };
-      window.addEventListener('scroll', updateNativeScroll, { passive: true });
-      updateNativeScroll();
-      return () => {
-        observer.disconnect();
-        window.removeEventListener('scroll', updateNativeScroll);
-      };
-    }
-
-    return () => {
-      observer.disconnect();
-      lenis?.destroy();
-    };
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const lenis = new Lenis({ autoRaf: true, lerp: 0.045, wheelMultiplier: 0.4, smoothWheel: true, allowNestedScroll: true });
+    return () => lenis.destroy();
   }, []);
 
   useEffect(() => {
-    if (!adminOpen && !leadFormOpen && !leadConfirmation) return undefined;
+    if (!adminOpen) return undefined;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = previousOverflow;
     };
-  }, [adminOpen, leadFormOpen, leadConfirmation]);
+  }, [adminOpen]);
 
   useEffect(() => {
     const handleAdminShortcut = (event) => {
@@ -530,7 +431,6 @@ function App() {
       if (event.key === 'Escape') {
         setAdminOpen(false);
         void signOutAdmin();
-        setLeadFormOpen(false);
         setSelectedLeadId(null);
       }
     };
@@ -568,74 +468,6 @@ function App() {
   const showToast = (message) => {
     setToast(message);
     window.setTimeout(() => setToast(''), 2800);
-  };
-
-  const currentIdea = {
-    room,
-    mood: mood.name,
-    budget,
-    warmth,
-    createdAt: new Date().toISOString(),
-  };
-  const ideaKey = `${room}-${mood.name}-${budget}-${warmth}`;
-  const isIdeaSaved = savedIdeas.some((idea) => `${idea.room}-${idea.mood}-${idea.budget}-${idea.warmth}` === ideaKey);
-  const saveIdea = () => {
-    const nextIdeas = isIdeaSaved
-      ? savedIdeas.filter((idea) => `${idea.room}-${idea.mood}-${idea.budget}-${idea.warmth}` !== ideaKey)
-      : [currentIdea, ...savedIdeas].slice(0, 6);
-    setSavedIdeas(nextIdeas);
-    window.localStorage.setItem('martas-home-ideas', JSON.stringify(nextIdeas));
-    showToast(isIdeaSaved ? 'Ideia removida dos favoritos.' : 'Ideia guardada neste dispositivo.');
-  };
-  const resetIdea = () => {
-    setRoom(rooms[0]);
-    setMood(moods[0]);
-    setBudget('Até 500€');
-    setWarmth(58);
-    showToast('Configurador reiniciado.');
-  };
-  const shareIdea = async () => {
-    const shareText = `A minha ideia para a Marta's Home: ${room}, ${mood.name}, ${budget}.`;
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: "A minha ideia — Marta's Home", text: shareText, url: window.location.href });
-      } else if (navigator.clipboard) {
-        await navigator.clipboard.writeText(`${shareText} ${window.location.href}`);
-        showToast('Ideia copiada para a área de transferência.');
-      } else {
-        showToast('A partilha não está disponível neste navegador.');
-      }
-    } catch (error) {
-      if (error?.name !== 'AbortError') showToast('Não foi possível partilhar a ideia.');
-    }
-  };
-
-  const createLead = async (event) => {
-    event.preventDefault();
-    if (!supabase) {
-      setSaveError('O formulário está temporariamente indisponível. Tenta novamente mais tarde.');
-      return;
-    }
-    const formData = new FormData(event.currentTarget);
-    const lead = {
-      name: String(formData.get('name') || '').trim(),
-      email: String(formData.get('email') || '').trim(),
-      phone: String(formData.get('phone') || '').trim(),
-      location: String(formData.get('location') || '').trim(),
-      room,
-      mood: mood.name,
-      budget,
-      notes: String(formData.get('notes') || '').trim(),
-    };
-    const { error } = await supabase.from('leads').insert(lead);
-    if (error) {
-      setSaveError(`Não foi possível enviar o pedido: ${error.message}`);
-      return;
-    }
-    setSaveError('');
-    setLeadFormOpen(false);
-    setLeadConfirmation(true);
-    event.currentTarget.reset();
   };
 
   const updateLead = async (leadId, changes) => {
@@ -739,206 +571,7 @@ function App() {
 
   return (
     <>
-      <div className="scroll-progress" />
-      <header className="site-header">
-        <a className="wordmark" href="#inicio" aria-label="Marta's Home — início">
-          <span className="wordmark-icon">m<span>✳</span></span>
-          <span>MARTA’S<br />HOME</span>
-        </a>
-        <nav className={menuOpen ? 'main-nav nav-open' : 'main-nav'} aria-label="Navegação principal">
-          <a href="#ideia" onClick={() => setMenuOpen(false)}>A ideia</a>
-          <a href="#inspiracao" onClick={() => setMenuOpen(false)}>Inspiração</a>
-          <a href="#como-funciona" onClick={() => setMenuOpen(false)}>Como funciona</a>
-        </nav>
-        <a className="header-cta" href="#imagina">Imagina a tua casa <Arrow diagonal /></a>
-        <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Abrir menu" aria-expanded={menuOpen}>
-          <span /><span />
-        </button>
-      </header>
-
-      <main>
-        <section className="hero" id="inicio">
-          <div className="hero-copy">
-            <p className="eyebrow"><span className="eyebrow-dot" /> INTERIORES COM PERSONALIDADE</p>
-            <h1>A tua casa.<br />As tuas <em>regras.</em></h1>
-            <p className="hero-description">{heroDescription}</p>
-            <a className="round-link" href="#imagina">
-              <span>Começa a<br />imaginar</span><Arrow diagonal />
-            </a>
-            <div className="hero-note"><span>01 / 03</span><i /> Não é mais do mesmo.</div>
-          </div>
-          <div className="hero-art">
-            <img className="hero-image hero-image-before" data-parallax="0.12" src={photos.heroBefore} alt="Sala antes da transformação" />
-            <div className="hero-after-layer" style={{ clipPath: `inset(0 0 0 ${heroCompare}%)` }}>
-              <img className="hero-image hero-image-after" src={photos.heroAfter} alt="Sala depois da transformação" />
-              <div className="hero-side-label hero-side-label-after">DEPOIS</div>
-            </div>
-            <div className="hero-image-tint" />
-            <div className="hero-side-label hero-side-label-before" style={{ opacity: heroCompare === 0 ? 0 : 1 }}>ANTES</div>
-            <div className="hero-compare-line" style={{ left: `${heroCompare}%` }} aria-hidden="true"><span>↔</span></div>
-            <label className="hero-compare-control" htmlFor="hero-compare">Arrasta para comparar</label>
-            <input id="hero-compare" className="hero-compare-range" type="range" min="0" max="100" value={heroCompare} onChange={(event) => setHeroCompare(Number(event.target.value))} aria-label="Comparar antes e depois" />
-            <div className="hero-caption"><span>01 — SALA DE ESTAR</span><span>Lisboa, Portugal</span></div>
-          </div>
-          <div className="hero-bottom"><span>DESCE, TEMOS IDEIAS</span><span className="down-mark">↓</span></div>
-        </section>
-
-        <section className="manifesto section-pad" id="ideia">
-          <Reveal className="manifesto-label"><span className="eyebrow">A IDEIA É SIMPLES</span><span className="asterisk">✳</span></Reveal>
-          <Reveal className="manifesto-content" delay={100}>
-            <h2>Não precisas de uma casa maior.<br />Precisas de uma casa mais <em>tua.</em></h2>
-            <p>A Marta’s Home transforma divisões esquecidas em lugares onde apetece mesmo estar. Primeiro, desenhamos contigo. Depois, uma especialista põe as mãos à obra — sem dramas, sem orçamento de celebridade.</p>
-            <a className="text-link" href="#como-funciona">Conhece o nosso jeito <Arrow diagonal /></a>
-          </Reveal>
-          <div className="manifesto-scribble" data-parallax="-0.08" aria-hidden="true">o teu espaço<br />merece mais <span>♡</span></div>
-        </section>
-
-        <section className="gallery section-pad" id="inspiracao">
-          <div className="section-heading">
-            <Reveal><p className="eyebrow">INSPIRAÇÃO SEM MANUAL</p><h2>Estranho? <em>Perfeito.</em></h2></Reveal>
-            <Reveal delay={120}><p>Peças com história, cores sem pedir licença e soluções espertas que não custam uma renda.</p></Reveal>
-          </div>
-          <div className="gallery-grid">
-            <Reveal className="gallery-card gallery-card-large">
-              <img data-parallax="0.1" src={photos.living} alt="Sala de estar com design maximalista e elementos artesanais" />
-              <span className="image-number">01</span>
-            </Reveal>
-            <Reveal className="gallery-card gallery-card-small" delay={180}>
-              <img data-parallax="0.14" src={photos.bedroom} alt="Quarto acolhedor com uma composição de cores expressiva" />
-              <span className="image-number">02</span>
-            </Reveal>
-            <Reveal className="gallery-note" data-parallax="-0.08" delay={100}>
-              <span className="note-star">✳</span>
-              <p>Não vendemos casas de revista.<br /><em>Desenhamos casas vividas.</em></p>
-              <span className="note-signature">— Marta</span>
-            </Reveal>
-          </div>
-        </section>
-
-        <section className="how section-pad" id="como-funciona">
-          <div className="how-image-wrap">
-            <Reveal className="how-image"><img data-parallax="0.12" src={photos.details} alt="Detalhe de decoração e materiais de uma casa" /></Reveal>
-            <div className="how-image-sticker" data-parallax="-0.1">POUCO<br />DINHEIRO.<br /><em>GRANDE<br />IDEIA.</em></div>
-          </div>
-          <div className="how-content">
-            <Reveal><p className="eyebrow">SEM COMPLICAR A VIDA</p><h2>Da ideia à<br /><em>vida real.</em></h2></Reveal>
-            <div className="steps">
-              <Reveal className="step" delay={80}><span className="step-number">01</span><div><h3>Conta-nos o teu caos</h3><p>Escolhe a divisão, as cores e quanto queres gastar. Podes enviar fotos — os segredos ficam connosco.</p></div><span className="step-symbol">↘</span></Reveal>
-              <Reveal className="step" delay={160}><span className="step-number">02</span><div><h3>Criamos o teu plano</h3><p>Uma especialista prepara uma proposta à tua medida, com escolhas inteligentes e sem compras absurdas.</p></div><span className="step-symbol">↘</span></Reveal>
-              <Reveal className="step" delay={240}><span className="step-number">03</span><div><h3>Chega a magia (e a Marta)</h3><p>Se quiseres, vamos até tua casa e tratamos de transformar o plano num espaço mesmo teu.</p></div><span className="step-symbol">✳</span></Reveal>
-            </div>
-          </div>
-        </section>
-
-        <section className="manifesto-band">
-          <div className="band-marquee" aria-hidden="true"><span>MENOS PERFEITO&nbsp;✳&nbsp;MAIS TEU&nbsp;✳&nbsp;MENOS PERFEITO&nbsp;✳&nbsp;MAIS TEU&nbsp;✳&nbsp;</span></div>
-          <p>A tua casa não precisa de impressionar ninguém.<br /><em>Só precisa de te fazer sentir em casa.</em></p>
-          <span className="band-spark" data-parallax="0.11">✳</span>
-        </section>
-
-        <section className="imagina section-pad" id="imagina">
-          <div className="imagina-heading">
-            <Reveal><p className="eyebrow">VAMOS BRINCAR AOS INTERIORES</p><h2>Imagina. Nós<br /><em>desenhamos.</em></h2></Reveal>
-            <Reveal delay={120}><p>Escolhe o teu ponto de partida. Não é uma proposta final — é o primeiro rabisco de uma casa com mais personalidade.</p></Reveal>
-          </div>
-          <div className="configurator">
-            <Reveal className="configurator-steps">
-              <div className="configurator-toolbar">
-                <span>{savedIdeas.length} {savedIdeas.length === 1 ? 'ideia guardada' : 'ideias guardadas'}</span>
-                <button type="button" onClick={resetIdea}>Recomeçar ↺</button>
-              </div>
-              <div className="config-group">
-                <p className="config-label"><span>01</span> QUE DIVISÃO MERECE AMOR?</p>
-                <div className="choice-list">
-                  {rooms.map((item) => <button key={item} className={room === item ? 'choice active' : 'choice'} onClick={() => setRoom(item)}>{item}<span>{room === item ? '✳' : '+'}</span></button>)}
-                </div>
-              </div>
-              <div className="config-group">
-                <p className="config-label"><span>02</span> QUE ENERGIA TEMOS?</p>
-                <div className="mood-list">
-                  {moods.map((item) => <button key={item.name} className={mood.name === item.name ? 'mood active' : 'mood'} onClick={() => setMood(item)}><i style={{ backgroundColor: item.color }} />{item.name}</button>)}
-                </div>
-              </div>
-              <div className="config-group">
-                <p className="config-label"><span>03</span> QUAL É O PLANO?</p>
-                <div className="budget-list">
-                  {['Até 500€', '500€ — 1.500€', 'Quero conversar'].map((item) => <button key={item} className={budget === item ? 'budget active' : 'budget'} onClick={() => setBudget(item)}>{item}</button>)}
-                </div>
-              </div>
-              <div className="config-group">
-                <div className="config-label config-range-label"><span>04</span><label htmlFor="warmth">QUANTO CALOR?</label><strong>{warmth}%</strong></div>
-                <input id="warmth" className="warmth-range" type="range" min="0" max="100" value={warmth} onChange={(event) => setWarmth(Number(event.target.value))} aria-label="Temperatura visual do ambiente" />
-                <div className="range-hints"><span>fresco</span><span>solar</span></div>
-              </div>
-            </Reveal>
-            <Reveal className="preview-card" delay={160}>
-              <img data-parallax="0.08" style={{ filter: `saturate(${0.72 + warmth / 180}) sepia(${warmth / 900})` }} src={roomPhotos[room]} alt={`Inspiração de interiores para ${room.toLowerCase()}`} />
-              <div className="preview-overlay" style={{ '--mood-tint': mood.color }} />
-              <div className="preview-top"><span>A TUA PRIMEIRA IDEIA</span><span>MH — 001</span></div>
-              <div className="preview-info">
-                <span>UM ESTUDO DE INTERIORES PARA</span>
-                <h3>{room}</h3>
-                <p><i style={{ backgroundColor: mood.color }} /> {mood.name} <span>·</span> {budget}</p>
-                <small className="preview-personal-note">Pensado para a tua casa. Ajustado ao teu orçamento.</small>
-              </div>
-              <div className="preview-actions">
-                <button className="preview-cta" type="button" onClick={() => setLeadFormOpen(true)}>Pedir uma proposta <Arrow diagonal /></button>
-                <button className="preview-icon-button" type="button" onClick={saveIdea} aria-label={isIdeaSaved ? 'Remover ideia dos favoritos' : 'Guardar ideia nos favoritos'}>{isIdeaSaved ? '♥' : '♡'}</button>
-                <button className="preview-icon-button" type="button" onClick={shareIdea} aria-label="Partilhar ideia">↗</button>
-              </div>
-              <div className="preview-utility"><span>Estimativa de decoração</span><strong>{budget === 'Até 500€' ? 'A partir de 500€' : budget === '500€ — 1.500€' ? '500€ — 1.500€' : 'A definir contigo'}</strong></div>
-            </Reveal>
-          </div>
-        </section>
-
-        <section className="final-cta">
-          <Reveal><p className="eyebrow">O TEU PRÓXIMO CAPÍTULO COMEÇA EM CASA</p><h2>Pronta para<br />fazer <em>as pazes</em><br />com a tua sala?</h2><button className="final-button" type="button" onClick={() => { setLeadConfirmation(false); setLeadFormOpen(true); }}>Pedir uma proposta <Arrow diagonal /></button></Reveal>
-          <span className="final-spark final-spark-one" data-parallax="-0.1">✳</span><span className="final-spark final-spark-two" data-parallax="0.12">✳</span>
-        </section>
-      </main>
-
-      <footer className="footer">
-        <a className="wordmark footer-wordmark" href="#inicio"><span className="wordmark-icon">m<span>✳</span></span><span>MARTA’S<br />HOME</span></a>
-        <span className="footer-thought">Feito com imaginação, em Portugal.</span>
-        <div className="footer-links"><a href={`mailto:${contactEmail}`}>Fala connosco <Arrow diagonal /></a><a href="#inicio">Voltar ao início ↑</a></div>
-        <span className="copyright">© 2026 MARTA’S HOME</span>
-      </footer>
-      {leadFormOpen && (
-        <div className="request-backdrop" onMouseDown={(event) => {
-          if (event.target === event.currentTarget) setLeadFormOpen(false);
-        }}>
-          <section className="request-dialog" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="request-title">
-            <button className="request-close" type="button" onClick={() => setLeadFormOpen(false)} aria-label="Fechar formulário">×</button>
-            <p className="eyebrow">A PRIMEIRA CONVERSA É POR NOSSA CONTA</p>
-            <h2 id="request-title">Vamos dar forma<br />à <em>tua ideia.</em></h2>
-            <div className="request-summary"><span>{room}</span><span>{mood.name}</span><span>{budget}</span></div>
-            <form className="request-form" onSubmit={createLead}>
-              <label>O teu nome<input name="name" autoComplete="name" required maxLength="100" /></label>
-              <label>Email<input type="email" name="email" autoComplete="email" required maxLength="160" /></label>
-              <label>Telefone <span>(opcional)</span><input type="tel" name="phone" autoComplete="tel" maxLength="40" /></label>
-              <label>Localidade<input name="location" autoComplete="address-level2" required maxLength="100" /></label>
-              <label className="request-notes">O que gostavas de mudar?<textarea name="notes" rows="3" maxLength="1200" placeholder="Conta-nos um bocadinho sobre o espaço…" /></label>
-              <label className="consent-field"><input type="checkbox" name="consent" required /> Autorizo a Marta’s Home a contactar-me sobre este pedido.</label>
-              {saveError && <p className="storage-error" role="alert">{saveError}</p>}
-              <button className="request-submit" type="submit">Enviar pedido <Arrow diagonal /></button>
-            </form>
-          </section>
-        </div>
-      )}
-      {leadConfirmation && (
-        <div className="request-backdrop" onMouseDown={(event) => {
-          if (event.target === event.currentTarget) setLeadConfirmation(false);
-        }}>
-          <section className="request-dialog request-success" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="request-success-title">
-            <button className="request-close" type="button" onClick={() => setLeadConfirmation(false)} aria-label="Fechar confirmação">×</button>
-            <span className="success-mark">✓</span>
-            <p className="eyebrow">PEDIDO REGISTADO</p>
-            <h2 id="request-success-title">A tua ideia já<br />está <em>connosco.</em></h2>
-            <p className="success-copy">O pedido foi enviado à equipa da Marta’s Home. Podes acompanhar o seu estado na área de administração.</p>
-            <button className="request-submit" type="button" onClick={() => setLeadConfirmation(false)}>Voltar à loja</button>
-          </section>
-        </div>
-      )}
+      <HouseSite description={heroDescription} contactEmail={contactEmail} />
       {adminOpen && (
         !adminAuthenticated ? (
           <div className="admin-gate" role="dialog" aria-modal="true" aria-labelledby="admin-gate-title">
