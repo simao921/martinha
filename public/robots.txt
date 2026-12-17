@@ -1,0 +1,5 @@
+# Marta's Home
+User-agent: *
+Allow: /
+
+Sitemap: https://martinha-omega.vercel.app/sitemap.xml
