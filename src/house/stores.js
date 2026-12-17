@@ -2,7 +2,9 @@
  * Produtos de lojas parceiras. Vazio de propósito: só entram produtos reais.
  * Cada entrada aparece em "Personalizar" na peça indicada em itemId:
  * {
- *   itemId: 'sofa',            // chave da peça em data.js (sofa, cama, mesa…)
+ *   id: 'loja-sofa-1',
+ *   kind: 'sofa',              // tipo de móvel (ver kinds em products.js)
+ *   photo: '',
  *   store: 'Nome da loja',
  *   name: 'Nome do produto',
  *   url: 'https://...',        // página do produto

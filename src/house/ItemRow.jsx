@@ -1,27 +1,18 @@
 import React, { useState } from 'react';
 import { colours, styles } from './data.js';
-import { storeProducts } from './stores.js';
+import { shrink } from './photo.js';
+import { price } from './products.js';
 
-// Reduz a foto antes de a guardar no telemóvel/computador
-const shrink = (file) => new Promise((resolve, reject) => {
-  const image = new Image();
-  const url = URL.createObjectURL(file);
-  image.onload = () => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 360;
-    canvas.height = Math.round((360 * image.height) / image.width);
-    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-    URL.revokeObjectURL(url);
-    resolve(canvas.toDataURL('image/jpeg', 0.8));
-  };
-  image.onerror = reject;
-  image.src = url;
+// o que muda na peça quando se escolhe um produto de loja
+export const choose = (product, own = {}) => ({
+  ...own, productId: product.id, product: product.name, price: product.price, store: product.store, link: product.url,
+  colour: product.colour || own.colour, style: product.style || own.style, model: product.model || '', photo: product.photo || own.photo,
 });
 
-export default function ItemRow({ id, part, name, kind, quantity, own = {}, onAdd, onCustom }) {
+export default function ItemRow({ id, name, kind, quantity, own = {}, products: all = [], onAdd, onCustom }) {
   const [open, setOpen] = useState(false);
   const family = Object.values(styles).find((list) => list.some(([value]) => value === kind));
-  const products = storeProducts.filter((product) => product.itemId === part);
+  const products = all.filter((product) => product.kind === kind);
   const set = (changes) => onCustom(id, { ...own, ...changes });
 
   return (
@@ -48,8 +39,8 @@ export default function ItemRow({ id, part, name, kind, quantity, own = {}, onAd
           {products.length > 0 && (
             <div className="house-chips">
               {products.map((product) => (
-                <button type="button" key={product.url} aria-pressed={own.link === product.url} onClick={() => set({ store: product.store, link: product.url, colour: product.colour || own.colour, style: product.style || own.style, model: product.model || '' })}>
-                  {product.store}: {product.name}{product.price ? ` · ${product.price}€` : ''}
+                <button type="button" key={product.id} aria-pressed={own.productId === product.id} onClick={() => set(choose(product, own))}>
+                  {[product.store, product.name, price(product.price)].filter(Boolean).join(' · ')}
                 </button>
               ))}
             </div>

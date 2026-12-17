@@ -7,6 +7,9 @@ export function createPalette() {
   return {
     accent: make('#a86f53'), soft: make('#d9b9a4'), wood: make('#b98a5e', 0.6), dark: make('#3b3a34', 0.5),
     cream: make('#f1ece1'), wall: make('#e9e4d8', 0.95), floor: make('#c9a97f', 0.7), leaf: make('#5f7350'),
+    white: make('#f4f4f2', 0.35), black: make('#141417', 0.3), steel: make('#b9bcc0', 0.35),
+    screen: new THREE.MeshStandardMaterial({ color: '#10141c', roughness: 0.15, emissive: '#1d3a66', emissiveIntensity: 0.45 }),
+    led: new THREE.MeshStandardMaterial({ color: '#4aa3ff', emissive: '#2f86ff', emissiveIntensity: 1.2 }),
     glow: new THREE.MeshStandardMaterial({ color: '#fff3d6', emissive: '#ffcf8a', emissiveIntensity: 0.9 }),
   };
 }
@@ -190,6 +193,81 @@ export const pieces = {
     p.cylinder(0.05, 0.25, 0.5, 'dark', 0, 0.25, 0);
     p.cylinder(0.45, 0.4, 0.18, 'accent', 0, 0.6, 0);
     p.box(0.75, 0.6, 0.16, 'accent', 0, 1, 0.32, 0.08);
+  },
+  tv(p) {
+    p.box(2.5, 0.42, 0.55, 'wood', 0, 0.3, 0);
+    for (const x of [-1.1, 1.1]) p.box(0.08, 0.1, 0.4, 'dark', x, 0.05, 0);
+    p.box(0.5, 0.06, 0.24, 'black', 0, 0.54, 0);
+    p.box(2.1, 1.2, 0.08, 'black', 0, 1.2, 0, 0.02);
+    p.box(2, 1.1, 0.02, 'screen', 0, 1.2, 0.05, 0.01);
+  },
+  tvBig(p) {
+    p.box(3.3, 0.36, 0.55, 'dark', 0, 0.26, 0);
+    p.box(2.9, 1.65, 0.08, 'black', 0, 1.42, 0, 0.02);
+    p.box(2.8, 1.55, 0.02, 'screen', 0, 1.42, 0.05, 0.01);
+  },
+  ps5(p) {
+    p.box(0.85, 0.45, 0.55, 'wood', 0, 0.23, 0);
+    p.box(0.16, 0.72, 0.4, 'black', -0.05, 0.83, 0, 0.05);
+    for (const x of [-0.18, 0.08]) p.box(0.05, 0.82, 0.46, 'white', x, 0.86, 0, 0.02).rotation.z = x < -0.05 ? 0.05 : -0.05;
+    for (const x of [-0.135, 0.035]) p.box(0.02, 0.68, 0.02, 'led', x, 0.86, 0.22, 0.005);
+    p.box(0.3, 0.07, 0.18, 'white', 0.25, 0.5, 0.12, 0.035);
+    for (const x of [0.14, 0.36]) p.box(0.08, 0.08, 0.2, 'white', x, 0.5, 0.17, 0.035);
+    p.box(0.1, 0.02, 0.08, 'black', 0.25, 0.545, 0.1, 0.005);
+  },
+  computer(p) {
+    legs(p, 1.8, 0.7, 0.95, 'black');
+    p.box(2.1, 0.08, 0.9, 'dark', 0, 0.99, 0);
+    for (const x of [-0.5, 0.5]) {
+      p.box(0.92, 0.55, 0.05, 'black', x, 1.45, -0.2).rotation.y = -x * 0.3;
+      p.box(0.86, 0.49, 0.02, 'screen', x, 1.45, -0.165).rotation.y = -x * 0.3;
+      p.box(0.06, 0.2, 0.06, 'black', x, 1.13, -0.22);
+    }
+    p.box(0.75, 0.04, 0.24, 'black', 0, 1.05, 0.2);
+    p.box(0.3, 0.7, 0.65, 'black', 0.8, 0.35, 0);
+    p.box(0.02, 0.6, 0.02, 'led', 0.66, 0.35, 0.33, 0.005);
+  },
+  gamingChair(p) {
+    p.cylinder(0.42, 0.45, 0.06, 'black', 0, 0.06, 0);
+    p.cylinder(0.06, 0.06, 0.45, 'steel', 0, 0.3, 0);
+    p.box(0.8, 0.16, 0.75, 'black', 0, 0.6, 0, 0.07);
+    p.box(0.7, 1.2, 0.18, 'black', 0, 1.28, 0.34, 0.09);
+    p.box(0.16, 1.05, 0.05, 'accent', 0, 1.28, 0.23, 0.02);
+    for (const x of [-0.45, 0.45]) p.box(0.1, 0.08, 0.5, 'black', x, 0.86, 0.02, 0.03);
+  },
+  speaker(p) {
+    p.box(0.42, 1.1, 0.38, 'black', 0, 0.55, 0, 0.06);
+    for (const [y, r] of [[0.35, 0.14], [0.72, 0.11], [0.95, 0.05]]) p.cylinder(r, r, 0.03, 'steel', 0, y, 0.2).rotation.x = Math.PI / 2;
+  },
+  wardrobe(p) {
+    p.box(2, 2.5, 0.65, 'wood', 0, 1.25, 0);
+    p.box(0.03, 2.3, 0.02, 'dark', 0, 1.25, 0.335, 0.005);
+    for (const x of [-0.12, 0.12]) p.box(0.04, 0.4, 0.05, 'steel', x, 1.25, 0.36);
+  },
+  washer(p) {
+    p.box(0.85, 1.05, 0.75, 'white', 0, 0.53, 0, 0.08);
+    p.cylinder(0.3, 0.3, 0.05, 'steel', 0, 0.48, 0.39).rotation.x = Math.PI / 2;
+    p.cylinder(0.22, 0.22, 0.06, 'screen', 0, 0.48, 0.4).rotation.x = Math.PI / 2;
+    p.box(0.7, 0.12, 0.02, 'black', 0, 0.92, 0.385, 0.005);
+  },
+  microwave(p) {
+    p.box(0.9, 0.85, 0.55, 'wood', 0, 0.43, 0);
+    p.box(0.8, 0.46, 0.5, 'steel', 0, 1.09, 0);
+    p.box(0.55, 0.34, 0.02, 'screen', -0.08, 1.09, 0.26, 0.005);
+  },
+  coffee(p) {
+    p.box(0.7, 0.85, 0.5, 'wood', 0, 0.43, 0);
+    p.box(0.34, 0.52, 0.36, 'black', 0, 1.12, 0, 0.06);
+    p.box(0.2, 0.05, 0.16, 'steel', 0, 0.98, 0.22, 0.01);
+    p.cylinder(0.05, 0.04, 0.09, 'white', 0, 1.05, 0.22);
+  },
+  mirror(p) {
+    p.box(0.85, 1.9, 0.07, 'wood', 0, 0.98, 0, 0.03);
+    p.box(0.72, 1.76, 0.02, 'steel', 0, 0.98, 0.04, 0.01);
+  },
+  puff(p) {
+    p.cylinder(0.45, 0.5, 0.42, 'accent', 0, 0.24, 0);
+    p.cylinder(0.4, 0.45, 0.08, 'soft', 0, 0.49, 0);
   },
   art(p) {
     p.box(1.1, 1.35, 0.07, 'dark', 0, 0, 0, 0.02);

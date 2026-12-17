@@ -1,0 +1,8 @@
+.products-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; align-items: end; margin: 18px 0 28px; }
+.products-form label { display: grid; gap: 6px; font-size: 12px; font-weight: 700; }
+.products-form input, .products-form select { border: 1px solid #24241e33; border-radius: 8px; background: #fff; padding: 10px; font: inherit; font-weight: 400; min-width: 0; }
+.products-form img { max-width: 120px; border-radius: 8px; }
+.products-list { list-style: none; margin: 0; padding: 0; }
+.products-list li { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid #24241e1f; }
+.products-list img, .products-list li > span { width: 64px; height: 48px; object-fit: cover; border-radius: 6px; background: #e8e2d6; }
+.products-list small { display: block; color: #6d685c; }

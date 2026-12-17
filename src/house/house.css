@@ -224,3 +224,11 @@ body:has(.house) { background: #e9e1d3; }
   .house.picking .house-view { display: none; }
 }
 @media (max-width: 340px) { .house-brand span { display: none; } .house-brand { font-size: 13px !important; } .house-actions { gap: 5px; } }
+
+/* produtos das lojas */
+.house-products > div { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 6px; }
+.house-products button { flex: 0 0 118px; display: grid; gap: 3px; align-content: start; text-align: left; border: 1px solid #2a282326; border-radius: 12px; background: #fff; padding: 6px; cursor: pointer; }
+.house-products button[aria-pressed='true'] { border-color: #d4623f; box-shadow: 0 0 0 2px #d4623f; }
+.house-products img { width: 100%; height: 72px; object-fit: cover; border-radius: 8px; }
+.house-products b { font-size: 11px; line-height: 1.3; }
+.house-products small { font-size: 10px; color: #6d685c; }

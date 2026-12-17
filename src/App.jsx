@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import { supabase } from './supabase.js';
 import HouseSite from './house/HouseSite.jsx';
+import ProductsAdmin from './house/ProductsAdmin.jsx';
 
 const defaultHeroDescription = 'Diz-nos quantos cómodos queres decorar, escolhe as peças e envia-nos a lista.';
 const defaultContactEmail = 'ola@martashome.pt';
@@ -597,13 +598,14 @@ function App() {
             <span className="admin-side-label">ESPAÇO DE TRABALHO</span>
             <button className={adminView === 'overview' ? 'admin-nav-item current' : 'admin-nav-item'} onClick={() => { setAdminView('overview'); setSelectedLeadId(null); }}><span>◫</span> Visão geral</button>
             <button className={adminView === 'requests' ? 'admin-nav-item current' : 'admin-nav-item'} onClick={() => { setAdminView('requests'); setSelectedLeadId(null); }}><span>▤</span> Pedidos <b>{leads.filter((lead) => lead.status === 'new').length}</b></button>
+            <button className={adminView === 'products' ? 'admin-nav-item current' : 'admin-nav-item'} onClick={() => { setAdminView('products'); setSelectedLeadId(null); }}><span>▦</span> Produtos</button>
             <button className={adminView === 'settings' ? 'admin-nav-item current' : 'admin-nav-item'} onClick={() => { setAdminView('settings'); setSelectedLeadId(null); }}><span>⚙</span> Definições</button>
             <button className={adminView === 'studio' ? 'admin-nav-item current' : 'admin-nav-item'} onClick={() => { setAdminView('studio'); setSelectedLeadId(null); }}><span>⌗</span> Atelier de plantas</button>
             <div className="admin-sidebar-bottom"><span className="admin-avatar">M</span><span><b>Marta</b><small>Gestora da loja</small></span></div>
           </aside>
           <section className="admin-main">
             <header className="admin-header">
-              <div><span className="admin-breadcrumb">MARTA’S HOME <span>/</span> {selectedLeadId ? 'PEDIDO' : adminView === 'overview' ? 'VISÃO GERAL' : adminView === 'requests' ? 'PEDIDOS' : adminView === 'studio' ? 'ATELIER DE PLANTAS' : 'DEFINIÇÕES'}</span><h1>{selectedLeadId ? 'Detalhe do pedido' : adminView === 'overview' ? 'Bom dia, Marta' : adminView === 'requests' ? 'Pedidos de projeto' : adminView === 'studio' ? 'Desenha a tua casa' : 'Definições da loja'}</h1></div>
+              <div><span className="admin-breadcrumb">MARTA’S HOME <span>/</span> {selectedLeadId ? 'PEDIDO' : adminView === 'overview' ? 'VISÃO GERAL' : adminView === 'requests' ? 'PEDIDOS' : adminView === 'studio' ? 'ATELIER DE PLANTAS' : adminView === 'products' ? 'PRODUTOS' : 'DEFINIÇÕES'}</span><h1>{selectedLeadId ? 'Detalhe do pedido' : adminView === 'overview' ? 'Bom dia, Marta' : adminView === 'requests' ? 'Pedidos de projeto' : adminView === 'studio' ? 'Desenha a tua casa' : adminView === 'products' ? 'Produtos' : 'Definições da loja'}</h1></div>
               <div className="admin-header-actions"><span className="local-status"><i /> Sincronizado com Supabase</span><button className="admin-close" onClick={() => { setAdminOpen(false); void signOutAdmin(); }} aria-label="Terminar sessão e fechar painel">Sair <kbd>ESC</kbd></button></div>
             </header>
             <div className="admin-content">
@@ -645,6 +647,7 @@ function App() {
                   <div className="data-tools"><div><b>Exportar pedidos</b><span>Descarrega uma cópia CSV para guardar ou abrir numa folha de cálculo.</span></div><button className="export-button" onClick={exportLeads}>↓ Exportar CSV</button></div>
                 </div>
               )}
+              {!selectedLeadId && adminView === 'products' && <ProductsAdmin showToast={showToast} />}
               {!selectedLeadId && adminView === 'studio' && <PlanStudio showToast={showToast} />}
             </div>
           </section>

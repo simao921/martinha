@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { MAX_FLOORS, MAX_ROOMS, WHATSAPP, budgets, describe, levelName, library, roomTypes, styles } from './data.js';
 import Toolbar from './Toolbar.jsx';
-import ItemRow from './ItemRow.jsx';
+import ItemRow, { choose } from './ItemRow.jsx';
+import { loadProducts, price } from './products.js';
 import CartDrawer from './CartDrawer.jsx';
 import './house.css';
 
@@ -31,6 +32,10 @@ export default function HouseSite({ description, contactEmail }) {
   const [selected, setSelected] = useState(null);
   const [night, setNight] = useState(false);
   const toolbarRef = useRef(null);
+  const [products, setProducts] = useState([]);
+  useEffect(() => {
+    loadProducts().then(setProducts);
+  }, []);
   const tipRef = useRef(null);
   const actions = useRef({});
   const [free, setFree] = useState(false);
@@ -275,9 +280,27 @@ export default function HouseSite({ description, contactEmail }) {
                 </select>
                 <button type="button" onClick={() => restore(room.id)}>Repor</button>
               </div>
+              {products.some((product) => room.items.some((item) => item.kind === product.kind)) && (
+                <div className="house-products">
+                  <p className="house-hint">Produtos das lojas</p>
+                  <div>
+                    {products.filter((product) => room.items.some((item) => item.kind === product.kind)).map((product) => {
+                      const target = room.items.find((item) => item.kind === product.kind);
+                      const on = custom[target.id]?.productId === product.id;
+                      return (
+                        <button type="button" key={product.id} aria-pressed={on} onClick={() => { setOwn(target.id, choose(product, custom[target.id])); if (!cart[target.id]) change(target.id, 1); }}>
+                          {product.photo && <img src={product.photo} alt="" />}
+                          <b>{product.name}</b>
+                          <small>{[product.store, price(product.price)].filter(Boolean).join(' · ')}</small>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
               <ul className="house-items">
                 {room.items.map((item) => (
-                  <ItemRow key={item.id} id={item.id} part={item.key} name={item.name} kind={item.kind} quantity={cart[item.id]} own={custom[item.id]} onAdd={() => change(item.id, 1)} onCustom={setOwn} />
+                  <ItemRow key={item.id} products={products} id={item.id} name={item.name} kind={item.kind} quantity={cart[item.id]} own={custom[item.id]} onAdd={() => change(item.id, 1)} onCustom={setOwn} />
                 ))}
               </ul>
             </div>

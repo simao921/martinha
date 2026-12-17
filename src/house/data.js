@@ -15,6 +15,7 @@ export const styles = {
   table: [['table', 'Redonda'], ['tableSquare', 'Retangular']],
   lamp: [['lamp', 'De pé'], ['lampArc', 'Em arco']],
   rug: [['rug', 'Redondo'], ['rugSquare', 'Retangular']],
+  tv: [['tv', '55 polegadas'], ['tvBig', '75 polegadas']],
   chair: [['chair', 'Simples'], ['chairRound', 'Giratória']],
 };
 
@@ -23,7 +24,7 @@ export const roomTypes = {
   sala: {
     label: 'Sala', accent: '#b8694a', wall: '#ece3d3', floor: '#c9a67a',
     title: 'A sala onde apetece ficar', text: 'Visitas, sestas e conversas compridas.',
-    items: [['sofa', 'Sofá', 'sofa', -0.3, -1.6, 0, 0], ['tapete', 'Tapete', 'rug', -0.2, 0.4, 0, 0], ['mesa', 'Mesa de centro', 'table', -0.2, 0.4, 0, 0], ['candeeiro', 'Candeeiro', 'lamp', 2.4, -1.9, 0, 0], ['planta', 'Planta', 'plant', -2.8, -2, 0, 0], ['quadro', 'Quadro', 'art', -0.3, -2.68, 0, 2.3]],
+    items: [['sofa', 'Sofá', 'sofa', -0.3, -1.6, 0, 0], ['tapete', 'Tapete', 'rug', -0.2, 0.4, 0, 0], ['mesa', 'Mesa de centro', 'table', -0.2, 0.4, 0, 0], ['candeeiro', 'Candeeiro', 'lamp', 2.4, -1.9, 0, 0], ['planta', 'Planta', 'plant', -2.8, -2, 0, 0], ['quadro', 'Quadro', 'art', -0.3, -2.68, 0, 2.3], ['tv', 'Televisão', 'tv', -3.05, 0.2, Math.PI / 2, 0], ['ps5', 'PS5', 'ps5', -3.05, 2, Math.PI / 2, 0]],
   },
   cozinha: {
     label: 'Cozinha', accent: '#c99a3d', wall: '#dfe2d3', floor: '#d9d2c2',
@@ -57,6 +58,9 @@ export const library = [
   ['Sofá', 'sofa'], ['Cadeira', 'chair'], ['Cama', 'bed'], ['Mesa', 'table'], ['Mesa de jantar', 'diningTable'],
   ['Secretária', 'desk'], ['Estante', 'shelf'], ['Candeeiro', 'lamp'], ['Planta', 'plant'], ['Tapete', 'rug'],
   ['Quadro', 'art'], ['Mesa de cabeceira', 'nightstand'], ['Bancada', 'counter'],
+  ['Televisão', 'tv'], ['PS5', 'ps5'], ['Computador gaming', 'computer'], ['Cadeira gaming', 'gamingChair'], ['Coluna de som', 'speaker'],
+  ['Roupeiro', 'wardrobe'], ['Máquina de lavar', 'washer'], ['Micro-ondas', 'microwave'], ['Máquina de café', 'coffee'],
+  ['Espelho', 'mirror'], ['Pufe', 'puff'], ['Frigorífico', 'fridge'],
 ];
 
 // Junta a cada cómodo escolhido o seu nome e as suas peças
@@ -99,9 +103,9 @@ export function whatsappLink({ arranged, rooms, floors, cart, custom, name, plac
       const own = custom[id] || {};
       const shape = Object.values(styles).flat().find(([v]) => v === (own.style || kind))?.[1];
       const details = [own.style && shape, own.colour && nameOf(colours, own.colour)].filter(Boolean).join(', ');
-      lines.push(`- ${cart[id]}x ${label}${details ? ` (${details})` : ''}`);
+      lines.push(`- ${cart[id]}x ${label}${own.product ? `: ${own.product}${own.price ? ` (${own.price}€)` : ''}` : ''}${details ? ` (${details})` : ''}`);
       if (own.store || own.link) lines.push(`  Loja: ${[own.store, own.link].filter(Boolean).join(' ')}`);
-      if (own.photo) lines.push('  (envio a foto desta peça na conversa)');
+      if (own.photo && !own.product) lines.push('  (envio a foto desta peça na conversa)');
     });
   });
   if (arranged) lines.push('', 'Arrumei os móveis à minha maneira no site.');
